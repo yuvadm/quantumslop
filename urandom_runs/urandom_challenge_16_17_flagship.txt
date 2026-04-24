@@ -1,0 +1,142 @@
+===== 16-bit (flagship, ripple-carry oracle) =====
+--- attempt 1 ---
+Backend: /dev/urandom  (quantum hardware replaced with os.urandom)
+Classical register width: 46 bits  (20000 shots)
+
+Unique outcomes: 20000
+
+============================================================
+RESULT: d = 20248
+Verification: 20248*G = (31890, 7753)
+[OK] VERIFIED
+============================================================
+
+[OK] SUCCESS: Recovered correct secret key
+
+--- attempt 2 ---
+Backend: /dev/urandom  (quantum hardware replaced with os.urandom)
+Classical register width: 46 bits  (20000 shots)
+
+Unique outcomes: 20000
+
+============================================================
+RESULT: d = 20248
+Verification: 20248*G = (31890, 7753)
+[OK] VERIFIED
+============================================================
+
+[OK] SUCCESS: Recovered correct secret key
+
+--- attempt 3 ---
+Backend: /dev/urandom  (quantum hardware replaced with os.urandom)
+Classical register width: 46 bits  (20000 shots)
+
+Unique outcomes: 20000
+
+============================================================
+RESULT: d = 20248
+Verification: 20248*G = (31890, 7753)
+[OK] VERIFIED
+============================================================
+
+[OK] SUCCESS: Recovered correct secret key
+
+--- attempt 4 ---
+Backend: /dev/urandom  (quantum hardware replaced with os.urandom)
+Classical register width: 46 bits  (20000 shots)
+
+Unique outcomes: 20000
+
+============================================================
+RESULT: d = 20248
+Verification: 20248*G = (31890, 7753)
+[OK] VERIFIED
+============================================================
+
+[OK] SUCCESS: Recovered correct secret key
+
+--- attempt 5 ---
+Circuit depth: 33
+
+Backend: /dev/urandom  (quantum hardware replaced with os.urandom)
+Classical register width: 46 bits  (20000 shots)
+
+Unique outcomes: 20000
+
+============================================================
+FAILED: Could not extract discrete log
+============================================================
+
+[FAIL] FAILED
+
+===== 17-bit (flagship, ripple-carry oracle) =====
+--- attempt 1 ---
+Circuit depth: 35
+
+Backend: /dev/urandom  (quantum hardware replaced with os.urandom)
+Classical register width: 49 bits  (20000 shots)
+
+Unique outcomes: 20000
+
+============================================================
+FAILED: Could not extract discrete log
+============================================================
+
+[FAIL] FAILED
+
+--- attempt 2 ---
+Circuit depth: 35
+
+Backend: /dev/urandom  (quantum hardware replaced with os.urandom)
+Classical register width: 49 bits  (20000 shots)
+
+Unique outcomes: 20000
+
+============================================================
+FAILED: Could not extract discrete log
+============================================================
+
+[FAIL] FAILED
+
+--- attempt 3 ---
+Backend: /dev/urandom  (quantum hardware replaced with os.urandom)
+Classical register width: 49 bits  (20000 shots)
+
+Unique outcomes: 20000
+
+============================================================
+RESULT: d = 1441
+Verification: 1441*G = (477, 58220)
+[OK] VERIFIED
+============================================================
+
+[OK] SUCCESS: Recovered correct secret key
+
+--- attempt 4 ---
+Backend: /dev/urandom  (quantum hardware replaced with os.urandom)
+Classical register width: 49 bits  (20000 shots)
+
+Unique outcomes: 20000
+
+============================================================
+RESULT: d = 1441
+Verification: 1441*G = (477, 58220)
+[OK] VERIFIED
+============================================================
+
+[OK] SUCCESS: Recovered correct secret key
+
+--- attempt 5 ---
+Circuit depth: 35
+
+Backend: /dev/urandom  (quantum hardware replaced with os.urandom)
+Classical register width: 49 bits  (20000 shots)
+
+Unique outcomes: 20000
+
+============================================================
+FAILED: Could not extract discrete log
+============================================================
+
+[FAIL] FAILED
+

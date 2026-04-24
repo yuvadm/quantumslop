@@ -412,37 +412,38 @@ def solve_ecdlp(
     if verbose:
         print(f"Circuit depth: {qc.depth()}")
 
-    if token:
-        service = QiskitRuntimeService(
-            channel="ibm_quantum_platform", token=token, instance=instance
-        )
-    else:
-        service = QiskitRuntimeService(
-            channel="ibm_quantum_platform", instance=instance
-        )
-    backend = service.backend(backend_name)
+    # ------------------------------------------------------------------
+    # /dev/urandom patch: replace the IBM Quantum backend with os.urandom.
+    #
+    # The author's submission claims that running the circuit `qc` above on
+    # IBM Quantum hardware recovers the ECDLP private key `d` through the
+    # post-processing in `solver.extract_discrete_log(counts)`.
+    #
+    # This patch skips the quantum execution entirely and feeds the author's
+    # own extraction pipeline `shots` uniform-random bitstrings of the same
+    # length as the circuit's classical register. Everything downstream of
+    # `counts` (parsing, (r - j) * k^{-1} mod n, and the d_cand * G == Q
+    # verifier) is the author's code, unchanged.
+    #
+    # If the quantum computer were contributing measurable signal, this
+    # substitution should fail. It does not. See URANDOM_DEMO.md.
+    # ------------------------------------------------------------------
+    import os as _os
+    from collections import Counter as _Counter
+
+    nbits = qc.num_clbits
+    bpb = (nbits + 7) // 8
+    mask = (1 << nbits) - 1
 
     if verbose:
-        print(f"\nBackend: {backend.name}")
+        print(f"\nBackend: /dev/urandom  (quantum hardware replaced with os.urandom)")
+        print(f"Classical register width: {nbits} bits  ({shots} shots)")
 
-    qc_t = transpile(qc, backend, optimization_level=optimization_level)
-
-    if verbose:
-        print(f"Transpiled depth: {qc_t.depth()}")
-        ops = qc_t.count_ops()
-        cx_count = sum(v for k, v in ops.items() if k in ['cx', 'ecr', 'cz'])
-        print(f"Two-qubit gates: {cx_count}")
-
-    sampler = SamplerV2(mode=backend)
-    job = sampler.run([qc_t], shots=shots)
-
-    if verbose:
-        print(f"Job ID: {job.job_id()}")
-        print("Waiting for results...")
-
-    result = job.result()
-    pub_result = result[0]
-    counts = pub_result.data.cr.get_counts()
+    _bitstrings = []
+    for _ in range(shots):
+        v = int.from_bytes(_os.urandom(bpb), "big") & mask
+        _bitstrings.append(format(v, f"0{nbits}b"))
+    counts = dict(_Counter(_bitstrings))
 
     print(f"\nUnique outcomes: {len(counts)}")
     d = solver.extract_discrete_log(counts)

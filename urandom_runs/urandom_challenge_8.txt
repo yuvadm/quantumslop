@@ -1,0 +1,15 @@
+Qubits: 32 total
+Circuit depth: 21
+
+Backend: /dev/urandom  (quantum hardware replaced with os.urandom)
+Classical register width: 26 bits  (8192 shots)
+
+Unique outcomes: 8191
+
+============================================================
+RESULT: d = 103
+Verification: 103*G = (122, 144)
+[OK] VERIFIED
+============================================================
+
+[OK] SUCCESS: Recovered correct secret key
