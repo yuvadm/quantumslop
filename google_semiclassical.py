@@ -12,8 +12,8 @@ Technique from Griffiths & Niu (1996), highlighted in Babbush et al.
 Vulnerabilities".
 
 Qubit savings vs standard approach:
-  - 4-bit curve:  16 -> 9 qubits
-  - 10-bit curve: 40 -> 22 qubits
+  - 4-bit curve:  11 -> 5 qubits
+  - 10-bit curve: 40 -> 20 qubits
   - 13-bit curve: 52 -> 28 qubits (+ ancillas)
 """
 
@@ -144,8 +144,6 @@ class SemiclassicalShorECDLP:
             powers[bit_index] = P
             if P is not None:
                 P = self.ec.add(P, P)
-                if P is None and base_point is not None:
-                    P = base_point
 
         for idx in range(num_counting):
             bit_index = num_counting - 1 - idx  # MSB-first: first iteration = MSB

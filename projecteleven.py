@@ -234,8 +234,6 @@ class ShorECDLP:
         for i in range(num_counting):
             self.adder.apply_controlled_add(qc, j_reg[i], list(pt_reg), G_power)
             G_power = self.ec.add(G_power, G_power)
-            if G_power is None:
-                G_power = self.G
         
         # Controlled additions of 2^i * Q
         Q_power = self.Q
@@ -243,8 +241,6 @@ class ShorECDLP:
             if Q_power is not None:
                 self.adder.apply_controlled_add(qc, k_reg[i], list(pt_reg), Q_power)
             Q_power = self.ec.add(Q_power, Q_power)
-            if Q_power is None and self.Q is not None:
-                Q_power = self.Q
         
         # Measure point register first (bits 0..n_bits-1)
         for i in range(n_bits):
@@ -326,7 +322,9 @@ class ShorECDLP:
 
         j = int(j_bits, 2) % self.n
         k = int(k_bits, 2) % self.n
-        r = int(pt_bits, 2) % self.n
+        r = int(pt_bits, 2)
+        if r >= self.n:
+            return None
 
         return (j, k, r)
     
@@ -561,7 +559,7 @@ if __name__ == "__main__":
 
         params = CurveParams(p, a, b, n)
         ec = EllipticCurve(params)
-        d_secret = (args.d or 6) % n or 1
+        d_secret = (args.d if args.d is not None else 6) % n
         Q = ec.scalar_mult(d_secret, G)
         d_expected = d_secret
 

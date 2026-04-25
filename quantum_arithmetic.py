@@ -790,8 +790,6 @@ class ScalableShorECDLP:
                 qc, j_reg[i], list(pt_reg), G_power, ancilla_qubits
             )
             G_power = self.ec.add(G_power, G_power)
-            if G_power is None:
-                G_power = self.G
 
         # Controlled additions of 2^i * Q
         Q_power = self.Q
@@ -801,8 +799,6 @@ class ScalableShorECDLP:
                     qc, k_reg[i], list(pt_reg), Q_power, ancilla_qubits
                 )
             Q_power = self.ec.add(Q_power, Q_power)
-            if Q_power is None and self.Q is not None:
-                Q_power = self.Q
 
         # Measure point register
         for i in range(n_bits):

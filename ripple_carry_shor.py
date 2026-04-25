@@ -22,7 +22,7 @@ References:
 from qiskit import QuantumCircuit, QuantumRegister, ClassicalRegister
 from qiskit.circuit.library import QFTGate, CDKMRippleCarryAdder, IntegerComparator
 import math
-from typing import Tuple, Optional, Dict
+from typing import Tuple, Optional, Dict, List
 
 from projecteleven import CurveParams, EllipticCurve
 
@@ -147,7 +147,7 @@ class RippleCarryShorECDLP:
             qc.h(k_reg[i])
 
         # Cache mod-add gates (same constant reuses the same gate)
-        gate_cache: Dict[int, any] = {}
+        gate_cache: Dict[int, Any] = {}
 
         def get_gate(c_val):
             c_val = c_val % self.n
@@ -196,11 +196,13 @@ class RippleCarryShorECDLP:
         """Extract d from measurement results.
 
         For each (j, k, r) triple: d_cand = (r - j) * k^{-1} mod n
+        Also uses pair-based extraction for improved noise tolerance.
         Returns the most-voted verified candidate.
         """
         n = self.n
         m1 = self.m + 1
         candidates: Dict[int, int] = {}
+        parsed: List[Tuple[int, int, int, int]] = []
 
         for bitstring, count in counts.items():
             num_counting = (len(bitstring) - m1) // 2
@@ -214,7 +216,11 @@ class RippleCarryShorECDLP:
 
             j = int(j_bits, 2) % n
             k = int(k_bits, 2) % n
-            r = int(acc_bits, 2) % n
+            r = int(acc_bits, 2)
+            if r >= n:
+                continue
+
+            parsed.append((j, k, r, count))
 
             if k == 0 or math.gcd(k, n) != 1:
                 continue
@@ -226,6 +232,25 @@ class RippleCarryShorECDLP:
                     candidates[d_cand] = candidates.get(d_cand, 0) + count
             except ValueError:
                 pass
+
+        # Pair-based extraction
+        by_r: Dict[int, List[Tuple[int, int, int]]] = {}
+        for j, k, r, count in parsed:
+            by_r.setdefault(r, []).append((j, k, count))
+
+        for r, meas in by_r.items():
+            for i, (j1, k1, c1) in enumerate(meas):
+                for j2, k2, c2 in meas[i + 1:]:
+                    dk = (k1 - k2) % n
+                    dj = (j2 - j1) % n
+                    if dk == 0 or math.gcd(dk, n) != 1:
+                        continue
+                    try:
+                        d_cand = (dj * pow(dk, -1, n)) % n
+                        if self._verify(d_cand):
+                            candidates[d_cand] = candidates.get(d_cand, 0) + c1 + c2
+                    except ValueError:
+                        pass
 
         if candidates:
             return max(candidates, key=candidates.get)

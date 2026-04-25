@@ -290,8 +290,6 @@ class QuantumOracleShorECDLP:
                 qc, j_reg[i], pt_qubits, G_power, ancilla_qubits
             )
             G_power = self.ec.add(G_power, G_power)
-            if G_power is None:
-                G_power = self.G
 
         # Controlled additions of 2^i * Q
         Q_power = self.Q
@@ -301,8 +299,6 @@ class QuantumOracleShorECDLP:
                     qc, k_reg[i], pt_qubits, Q_power, ancilla_qubits
                 )
             Q_power = self.ec.add(Q_power, Q_power)
-            if Q_power is None and self.Q is not None:
-                Q_power = self.Q
 
         # Measure point register (x | y | id)
         for i in range(pt_bits):
